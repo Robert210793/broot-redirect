@@ -112,7 +112,7 @@ describe('RedirectRulesCsv', () => {
     ]);
 
     expect(csv.charAt(0)).toBe('﻿');
-    expect(csv.slice(1)).toBe('Quell-URL\r\n"http://old/a;b"\r\nhttp://old.example/ims/5/\r\n');
+    expect(csv.slice(1)).toBe('source-url\r\n"http://old/a;b"\r\nhttp://old.example/ims/5/\r\n');
   });
 
   it.each([
@@ -144,6 +144,6 @@ describe('RedirectRulesCsv', () => {
   });
 
   it('writes only the header when no entry is exportable', () => {
-    expect(buildExportCsv([exportEntry(1, { status: 'vorbereitet' })], 'sourceUrls').slice(1)).toBe('Quell-URL\r\n');
+    expect(buildExportCsv([exportEntry(1, { status: 'vorbereitet' })], 'sourceUrls').slice(1)).toBe('source-url\r\n');
   });
 });

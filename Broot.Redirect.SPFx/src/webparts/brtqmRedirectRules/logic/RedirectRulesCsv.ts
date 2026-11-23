@@ -6,7 +6,7 @@ export type ExportVariant = 'full' | 'sourceUrls';
 
 export const CSV_DELIMITER: string = ';';
 export const CSV_HEADERS: string[] = ['Bereich', 'Quell-URL', 'Ziel-URL', 'Status', 'Geändert am', 'Geändert von', 'UniqueId'];
-export const SOURCE_URLS_CSV_HEADERS: string[] = ['Quell-URL'];
+export const SOURCE_URLS_CSV_HEADERS: string[] = ['source-url'];
 
 const BYTE_ORDER_MARK: string = '﻿';
 const LINE_BREAK: string = '\r\n';

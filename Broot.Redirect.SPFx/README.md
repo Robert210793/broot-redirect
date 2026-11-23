@@ -36,7 +36,7 @@ Jeder Eintrag führt einen Status (`brtqmStatus`, [ADR-004](../docs/technical/ad
 Die Schaltfläche «Als CSV exportieren» lädt die Liste «Redirect Regeln» als `Redirect-Regeln_JJJJ-MM-TT_HHMM.csv` (Schweizer Ortszeit) herunter, für alle Benutzer mit Lesezugriff auf die Liste. Die Einträge werden seitenweise gelesen (auch über 5'000) und nach Bereich, danach nach Listeneintrags-ID sortiert. Einträge mit Status «vorbereitet» oder ohne Status werden nicht exportiert.
 
 - Variante «Vollständig»: Spalten `Bereich`, `Quell-URL`, `Ziel-URL`, `Status`, `Geändert am` (lokale Zeit, `TT.MM.JJJJ HH:MM`), `Geändert von`, `UniqueId` (Identifier für den Abgleich, US-13.003)
-- Variante «Nur Quell-URLs»: eine Spalte `Quell-URL`, Datei `Redirect-Regeln_Quell-URLs_JJJJ-MM-TT_HHMM.csv`
+- Variante «Nur Quell-URLs»: eine Spalte mit der Kopfzeile `source-url` (wie die URL-Mapping-CSV), Datei `Redirect-Regeln_Quell-URLs_JJJJ-MM-TT_HHMM.csv`
 - Format für Excel mit Schweizer Einstellungen: Semikolon als Trennzeichen, UTF-8 mit BOM, Zeilenende CRLF; Felder mit `;`, `"` oder Zeilenumbruch in Anführungszeichen
 - Werte, die mit `=`, `+`, `-` oder `@` beginnen, erhalten ein vorangestelltes `'`, damit Excel sie nicht als Formel ausführt (wie der Export von broot-redirect)
 - Jeder Export wird zusätzlich im Stammverzeichnis der Bibliothek «RedirectExport» der Site unter demselben Namen abgelegt (US-13.006); eine bestehende Datei wird nie überschrieben, stattdessen erhält die neue Datei `_2`, `_3` … Fehlt das Schreibrecht oder die Bibliothek, erfolgt der Download trotzdem, und das WebPart meldet, dass die Datei nicht archiviert wurde.

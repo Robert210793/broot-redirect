@@ -1,13 +1,13 @@
 # ADR-005: Aktiv-Status im Abgleich der Liste «Redirect Regeln»
 
 ## Status
-Accepted — 2026-11-18 (ergänzt ADR-001, ADR-002 und ADR-004)
+Accepted — 2026-11-18 (ergänzt ADR-001, ADR-002 und ADR-004); geändert 2026-11-23: aktiv sind alle Status ausser «vorbereitet» (Abnahme-Korrektur K1 zu US-13.005)
 
 ## Kontext
 Jeder Eintrag der Liste «Redirect Regeln» führt einen Status (ADR-004, US-13.004). US-13.005 verlangt, dass nur Einträge mit Status «aktiv» aktive Regeln in broot-redirect ergeben; die Regeln aller übrigen Einträge werden deaktiviert statt gelöscht, damit Regel-ID und Aufrufstatistik beim Statuswechsel erhalten bleiben (F2) — nach dem Muster des Zurückziehens in QM Pro (ADR-002). Der Abgleich besteht aus zwei unabhängig ausgelieferten Komponenten: dem Timer-Trigger `brtqmRedirectRulesSync` in der QM-Pro-Function-App und dem Endpunkt `PUT /api/qm-pro/area-rules` in broot-redirect (ADR-001, US-13.003). Der Vertrag zwischen beiden muss so erweitert werden, dass jede Kombination alter und neuer Versionen sicher bleibt.
 
 ## Entscheidung
-- Der Timer-Trigger liest zusätzlich `brtqmStatus` und übermittelt pro Eintrag `active` als Boolean: `true` nur, wenn der getrimmte Statustext «aktiv» ist; leer, unbekannt und alle anderen Status ergeben `false`. Das Status-Vokabular existiert nur in QM Pro.
+- Der Timer-Trigger liest zusätzlich `brtqmStatus` und übermittelt pro Eintrag `active` als Boolean: `true` für die getrimmten Statustexte «IIS-Umleitung offen», «Testing», «Fehlerhaft» und «aktiv» (ohne Beachtung der Gross-/Kleinschreibung); «vorbereitet», leer und unbekannt ergeben `false`. Das Status-Vokabular existiert nur in QM Pro.
 - `PUT /api/qm-pro/area-rules` nimmt `active` optional an; fehlend oder `null` gilt als aktiv.
 - Regeln der Herkunft «Bereichsliste» werden für nicht aktive Einträge deaktiviert bzw. deaktiviert angelegt und für aktive Einträge aktiviert; gelöscht werden sie nur, wenn ihr Identifier im Stand fehlt.
 - Die Antwort erhält additiv die Zähler `activated` und `deactivated` (Teilmengen von `updated`).
