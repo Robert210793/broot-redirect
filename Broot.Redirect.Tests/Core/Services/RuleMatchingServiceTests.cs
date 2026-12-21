@@ -170,6 +170,60 @@ namespace Broot.Redirect.Tests.Core.Services
             }
 
             [Fact]
+            public void ResolveMatch_WildcardCaseInsensitiveQuery_MatchesValueInDifferentCase()
+            {
+                var rule = CreateRule("/SitePages/Prozess.aspx?ProzessId=dc6afc7c-005d-4b08-abd6-a87f1f7072a7", RedirectType.Wildcard);
+
+                _cacheService.LookupWildcardCandidates("/sitepages/prozess.aspx").Returns(new[] { rule });
+
+                var result = _sut.ResolveMatch("/SitePages/Prozess.aspx?ProzessId=DC6AFC7C-005D-4B08-ABD6-A87F1F7072A7", _config);
+
+                result.Should().NotBeNull();
+                result!.Rule.Should().Be(rule);
+                result.Quality.Should().Be(100);
+            }
+
+            [Fact]
+            public void ResolveMatch_WildcardCaseSensitiveQuery_DoesNotMatchValueInDifferentCase()
+            {
+                var config = DefaultConfig();
+                config.CaseSensitiveQuery = true;
+
+                var rule = CreateRule("/page.aspx?id=abc", RedirectType.Wildcard);
+
+                _cacheService.LookupWildcardCandidates("/page.aspx").Returns(new[] { rule });
+
+                _sut.ResolveMatch("/page.aspx?id=ABC", config).Should().BeNull();
+                _sut.ResolveMatch("/page.aspx?id=abc", config).Should().NotBeNull();
+            }
+
+            [Fact]
+            public void ResolveMatch_PartialCaseInsensitiveQuery_MatchesValueInDifferentCase()
+            {
+                var rule = CreateRule("/old?id=abc", RedirectType.Partial, "/new");
+
+                _cacheService.GetPartialAndDomainRules().Returns(new List<RedirectRule> { rule });
+
+                var result = _sut.ResolveMatch("/old/subpage?id=ABC", _config);
+
+                result.Should().NotBeNull();
+                result!.Rule.Should().Be(rule);
+            }
+
+            [Fact]
+            public void ResolveMatch_DomainCaseInsensitiveQuery_MatchesValueInDifferentCase()
+            {
+                var rule = CreateRule("example.com?key=val", RedirectType.Domain);
+
+                _cacheService.GetPartialAndDomainRules().Returns(new List<RedirectRule> { rule });
+
+                var result = _sut.ResolveMatch("http://example.com/path?key=VAL", _config);
+
+                result.Should().NotBeNull();
+                result!.Rule.Should().Be(rule);
+            }
+
+            [Fact]
             public void ResolveMatch_PartialRuleMatchesPrefix_ReturnsQuality50()
             {
                 var rule = CreateRule("/old", RedirectType.Partial, "/new");

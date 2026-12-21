@@ -78,7 +78,7 @@ namespace Broot.Redirect.Core.Services
                     ? NormalizeQuery("?" + matcherParts[1], config)
                     : new Dictionary<string, List<string>>(StringComparer.Ordinal);
 
-                if (!QueryMatches(ruleQuery, requestQuery, out var queryPairs))
+                if (!QueryMatches(ruleQuery, requestQuery, config, out var queryPairs))
                 {
                     continue;
                 }
@@ -239,7 +239,7 @@ namespace Broot.Redirect.Core.Services
                 return best;
             }
 
-            if (!QueryMatches(ruleQuery, requestQuery, out var domainQueryPairs))
+            if (!QueryMatches(ruleQuery, requestQuery, config, out var domainQueryPairs))
             {
                 return best;
             }
@@ -287,7 +287,7 @@ namespace Broot.Redirect.Core.Services
                     continue;
                 }
 
-                if (!QueryMatches(ruleQuery, requestQuery, out var queryPairs))
+                if (!QueryMatches(ruleQuery, requestQuery, config, out var queryPairs))
                 {
                     continue;
                 }
@@ -461,8 +461,13 @@ namespace Broot.Redirect.Core.Services
         private static bool QueryMatches(
             Dictionary<string, List<string>> ruleQuery,
             Dictionary<string, List<string>> requestQuery,
+            RuleMatchingConfig config,
             out int matchedPairs)
         {
+            // Keys are already lowercased by NormalizeQuery when matching is case-insensitive;
+            // values keep their original case there, so the comparison has to honour the setting.
+            var valueComparer = config.CaseSensitiveQuery ? StringComparer.Ordinal : StringComparer.OrdinalIgnoreCase;
+
             matchedPairs = 0;
 
             foreach (var (key, ruleValues) in ruleQuery)
@@ -474,7 +479,7 @@ namespace Broot.Redirect.Core.Services
 
                 foreach (var ruleValue in ruleValues)
                 {
-                    if (!requestValues.Contains(ruleValue))
+                    if (!requestValues.Contains(ruleValue, valueComparer))
                     {
                         return false;
                     }
